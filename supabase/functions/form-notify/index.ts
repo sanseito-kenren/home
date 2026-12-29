@@ -16,6 +16,8 @@
 //   SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY は Supabase が自動で設定する
 
 const ALLOWED_ORIGINS = [
+  "https://sanseito-kenren.github.io",
+  // 旧URL。移行が終わり、利用がなくなったら削除する
   "https://3kochikenren.github.io",
   "http://localhost:8765"
 ];
@@ -135,9 +137,17 @@ Deno.serve(async (req) => {
 
   // 県連を解決（有効な県連のみ）
   const kRes = await rest(`kenren?slug=eq.${encodeURIComponent(slug)}&status=eq.active&select=id,display_name&limit=1`);
-  const kRows = kRes.ok ? await kRes.json() : [];
+  if (!kRes.ok) {
+    // 原因調査用にサーバー側のログにだけ残す（利用者には出さない）
+    console.error("kenren lookup failed", slug, kRes.status, (await kRes.text()).slice(0, 500));
+    return json(req, 500, { ok: false, error: "送信に失敗しました。時間をおいて再度お試しください。" });
+  }
+  const kRows = await kRes.json();
   const kenren = Array.isArray(kRows) ? kRows[0] : null;
-  if (!kenren) return json(req, 400, { ok: false, error: "送信先の県連が見つかりません。" });
+  if (!kenren) {
+    console.warn("kenren not found", slug);
+    return json(req, 400, { ok: false, error: "送信先の県連が見つかりません。" });
+  }
 
   const sourcePage = typeof (payload?.data as Record<string, unknown>)?.source_page === "string"
     ? String((payload.data as Record<string, unknown>).source_page).slice(0, 100)
@@ -158,6 +168,7 @@ Deno.serve(async (req) => {
 
   // 通知（その県連に登録された宛先にだけ送る）
   const sRes = await rest(`settings?kenren_id=eq.${kenren.id}&key=eq.form_notify_to&select=value&limit=1`);
+  if (!sRes.ok) console.error("settings lookup failed", slug, sRes.status, (await sRes.text()).slice(0, 500));
   const sRows = sRes.ok ? await sRes.json() : [];
   const to = String((Array.isArray(sRows) && sRows[0] && sRows[0].value) || "").trim();
   const resendKey = String(Deno.env.get("RESEND_API_KEY") || "").trim();
