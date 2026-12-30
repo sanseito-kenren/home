@@ -46,17 +46,19 @@
 </div>
 
 <div id="admin-screen" class="hidden">
-    <header class="bg-white shadow-sm fixed w-full top-0 z-50">
-        <div class="flex justify-between items-center px-6 py-4">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 bg-orange-500 rounded-lg flex items-center justify-center">
+    <header id="admin-header" class="bg-white shadow-sm fixed w-full top-0 z-50">
+        <div class="flex flex-wrap lg:flex-nowrap justify-between items-center gap-y-2 px-4 lg:px-6 py-3 lg:py-4">
+            <div class="order-1 flex flex-1 lg:flex-none items-center gap-3 min-w-0">
+                <div class="w-9 h-9 flex-shrink-0 bg-orange-500 rounded-lg flex items-center justify-center">
                     <i class="fa-solid fa-cog text-white"></i>
                 </div>
+                <div class="flex flex-wrap lg:flex-nowrap items-center gap-x-3 gap-y-1 min-w-0">
                 <span id="admin-header-brand" class="font-bold text-gray-800 text-lg">管理画面</span>
                 <span id="admin-role-badge" class="hidden text-xs font-bold px-3 py-1 rounded-full"></span>
                 <select id="kenren-switcher" class="hidden text-sm border-2 border-gray-200 rounded-lg px-2 py-1 focus:outline-none focus:border-orange-400" onchange="switchKenren(this.value)"></select>
+                </div>
             </div>
-            <div class="flex items-center gap-6">
+            <div class="order-3 lg:order-2 w-full lg:w-auto lg:ml-auto flex items-center justify-between lg:justify-start gap-2 lg:gap-6 whitespace-nowrap border-t border-gray-100 lg:border-0 pt-2 lg:pt-0">
                 <a id="admin-site-link" href="index.html" target="_blank" rel="noopener" class="text-sm text-orange-500 hover:underline font-medium">
                     <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>サイトを確認
                 </a>
@@ -67,11 +69,15 @@
                     <i class="fa-solid fa-right-from-bracket mr-1"></i>ログアウト
                 </button>
             </div>
+            <div id="admin-user-info" class="hidden order-2 lg:order-3 flex-shrink-0 ml-3 lg:ml-6 lg:border-l lg:border-gray-200 lg:pl-4 text-right leading-tight max-w-[45%] lg:max-w-[16rem]">
+                <div id="admin-user-name" class="text-sm font-bold text-gray-800 truncate"></div>
+                <div id="admin-user-email" class="text-xs text-gray-500 truncate"></div>
+            </div>
         </div>
     </header>
 
-    <div class="flex pt-16 min-h-screen">
-        <aside class="hidden md:block w-60 bg-white shadow-sm fixed left-0 top-16 bottom-0">
+    <div id="admin-body" class="flex pt-16 min-h-screen">
+        <aside id="admin-aside" class="hidden md:block w-60 bg-white shadow-sm fixed left-0 top-16 bottom-0">
             <div class="p-4">
                 <p class="text-xs font-bold text-gray-400 px-4 mb-3 tracking-widest">コンテンツ管理</p>
                 <nav class="space-y-1">
@@ -479,6 +485,8 @@ const signupClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
 
 let isPasswordRecoveryFlow = false;
 supabaseClient.auth.onAuthStateChange(function(event) {
+    // ログアウト・期限切れなど、どの経路でサインアウトしても表示を消す
+    if (event === "SIGNED_OUT") showLoginUser("", "");
     if (event === "PASSWORD_RECOVERY") {
         isPasswordRecoveryFlow = true;
         document.getElementById("login-screen").classList.add("hidden");
@@ -592,6 +600,32 @@ function applyRoleUI() {
     });
 }
 
+// ヘッダー右端に、ログイン中の人の名前とメールアドレスを表示する。両方空なら欄ごと隠す。
+// 名前が未登録ならメールアドレスだけを出す。
+function showLoginUser(name, email) {
+    const box = document.getElementById("admin-user-info");
+    if (!box) return;
+    const nameEl = document.getElementById("admin-user-name");
+    const emailEl = document.getElementById("admin-user-email");
+    nameEl.textContent = name;
+    nameEl.title = name;
+    nameEl.classList.toggle("hidden", !name);
+    emailEl.textContent = email;
+    emailEl.title = email;
+    emailEl.classList.toggle("hidden", !email);
+    box.classList.toggle("hidden", !name && !email);
+}
+
+// 1024px未満ではヘッダーが2段になり高さが変わるので、本文とサイドメニューをその分下げる。
+function syncHeaderOffset() {
+    const height = document.getElementById("admin-header").offsetHeight;
+    const narrow = window.matchMedia("(max-width: 1023.98px)").matches;
+    const offset = narrow && height ? height + "px" : "";
+    document.getElementById("admin-body").style.paddingTop = offset;
+    document.getElementById("admin-aside").style.top = offset;
+}
+new ResizeObserver(syncHeaderOffset).observe(document.getElementById("admin-header"));
+
 // ログイン後、権限を確認してから管理画面を表示する。権限が無ければ false を返す。
 async function enterAdminScreenIfAuthorized() {
     const profile = await loadCurrentAdminProfile();
@@ -599,6 +633,8 @@ async function enterAdminScreenIfAuthorized() {
     document.getElementById("login-screen").classList.add("hidden");
     document.getElementById("admin-screen").classList.remove("hidden");
     applyRoleUI();
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    showLoginUser((profile.name || "").trim(), session?.user?.email || "");
     await setupKenrenSwitcher();
     applyAdminHeaderBranding();
     loadSection("greeting");
