@@ -498,6 +498,17 @@ function renderNewsList(list) {
 // 各タイル種別の外枠HTML（読み込み中プレースホルダー込み）。
 // 実データはこの枠を挿入した後、対応するローダー関数が埋める。
 const TILE_SECTIONS = {
+    highlights: function(tile) {
+        return `
+        <section id="highlights-${tile.id}" class="hidden py-16 bg-orange-50">
+            <div class="container mx-auto px-4 max-w-4xl">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold section-title">重点情報</h2>
+                </div>
+                <div id="highlights-${tile.id}-list" class="hl-list"></div>
+            </div>
+        </section>`;
+    },
     events: function() {
         return `
         <section id="news" class="py-16 bg-white">
@@ -964,6 +975,7 @@ async function loadElectionSupportTile(tile) {
 }
 
 const TILE_LOADERS = {
+    highlights: loadHighlightsTile,
     events: loadNews,
     announcements: loadAnnouncements,
     officers_kenren: loadOfficersKenrenTile,
@@ -975,6 +987,18 @@ const TILE_LOADERS = {
     event_calendar: loadEventCalendarTile,
     event_carousel: loadEventCarouselTile
 };
+
+// 重点情報。公開中・掲載期間内の行だけが返る(RLSで制限)。0件ならセクションごと出さない。
+async function loadHighlightsTile(tile) {
+    const section = document.getElementById("highlights-" + tile.id);
+    const list = document.getElementById("highlights-" + tile.id + "-list");
+    if (!section || !list) return;
+    const kenrenId = await getKenrenId();
+    const rows = await fetchDB("kenren_highlights", "kenren_id=eq." + kenrenId + "&is_published=eq.true&order=sort_order.asc,created_at.asc");
+    if (!rows.length) return;
+    list.innerHTML = rows.map(renderHighlightCard).join("");
+    section.classList.remove("hidden");
+}
 
 // admin.htmlの「ホーム画面構成」で選ばれた順番・表示設定に沿って
 // トップページのコンポーネントを組み立てる

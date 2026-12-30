@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <link rel="stylesheet" href="assets/highlights.css?v=20261231">
     <style>
         .nav-btn { color: #6b7280; }
         .nav-btn:hover { background: #fff7ed; color: #f97316; }
@@ -462,12 +463,16 @@
     </div>
 </div>
 
-<div id="toast" class="hidden fixed bottom-8 right-8 bg-green-500 text-white px-6 py-4 rounded-xl shadow-xl z-50 font-bold flex items-center gap-2">
+<div id="toast" class="hidden fixed bottom-8 right-8 bg-green-500 text-white px-6 py-4 rounded-xl shadow-xl z-[70] font-bold flex items-center gap-2">
     <i class="fa-solid fa-circle-check text-xl"></i>
     <span id="toast-msg"></span>
 </div>
 
 <script src="safe.js?v=20261204b"></script>
+<script src="assets/highlight-sanitize.js?v=20261231"></script>
+<script src="assets/highlight-editor.js?v=20261231"></script>
+<script src="highlights.js?v=20261231"></script>
+<script src="highlights-admin.js?v=20261231"></script>
 <script>
 const SUPABASE_URL = "https://yaimsonvxpujfupstpsd.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlhaW1zb252eHB1amZ1cHN0cHNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0ODEwMjksImV4cCI6MjA5NTA1NzAyOX0.2PAKyBs8z44Ft4TXigKAsRfh6zEQwdVl2KNRZojxwzk";
@@ -486,7 +491,10 @@ const signupClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
 let isPasswordRecoveryFlow = false;
 supabaseClient.auth.onAuthStateChange(function(event) {
     // ログアウト・期限切れなど、どの経路でサインアウトしても表示を消す
-    if (event === "SIGNED_OUT") showLoginUser("", "");
+    if (event === "SIGNED_OUT") {
+        showLoginUser("", "");
+        closeHighlightManager(true);
+    }
     if (event === "PASSWORD_RECOVERY") {
         isPasswordRecoveryFlow = true;
         document.getElementById("login-screen").classList.add("hidden");
@@ -1635,7 +1643,7 @@ async function loadHomeTilesAdmin() {
     }
     const typeById = {};
     tileTypesCache.forEach(function(t) { typeById[t.id] = t; });
-    const CONFIGURABLE_TYPES = ["recruiting", "event_highlight", "election_support", "event_calendar"];
+    const CONFIGURABLE_TYPES = ["recruiting", "event_highlight", "election_support", "event_calendar", "highlights"];
     el.innerHTML = homeTilesCache.map(function(tile) {
         const type = typeById[tile.tile_type] || { label: tile.tile_type, icon: "fa-square" };
         const configurable = CONFIGURABLE_TYPES.indexOf(tile.tile_type) >= 0;
@@ -1706,7 +1714,7 @@ async function addTile(tileType) {
     closeModal();
     await loadHomeTilesAdmin();
     showToast("追加しました");
-    if (newTile && ["recruiting", "event_highlight", "election_support"].indexOf(tileType) >= 0) {
+    if (newTile && ["recruiting", "event_highlight", "election_support", "highlights"].indexOf(tileType) >= 0) {
         openTileConfigModal(newTile.id);
     }
 }
@@ -1714,6 +1722,7 @@ async function addTile(tileType) {
 async function openTileConfigModal(tileId) {
     const tile = homeTilesCache.find(function(t) { return t.id === tileId; });
     if (!tile) return;
+    if (tile.tile_type === "highlights") { openHighlightManager(); return; }
     const cfg = tile.config || {};
     document.getElementById("modal-title").textContent = "タイル設定";
     if (tile.tile_type === "recruiting") {
