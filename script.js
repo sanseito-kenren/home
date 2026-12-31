@@ -169,27 +169,45 @@ function renderMemberCard(m) {
     </div>`;
 }
 
-function renderCandidateCard(m) {
+// 公認候補者・改革委員のカード。左に大きな写真、右に文章(狭い画面では写真が上)。
+function renderProfileCard(m, style) {
     return `
-        <article class="w-full md:w-[calc(50%-1.5rem)] hover-card relative overflow-hidden rounded-2xl border-2 border-red-300 bg-gradient-to-br from-red-50 via-orange-50 to-amber-100 p-8 shadow-lg text-center">
-            <div class="absolute -top-10 -right-10 h-28 w-28 rounded-full bg-red-200 opacity-60 blur-2xl"></div>
-            <div class="absolute -bottom-10 -left-8 h-24 w-24 rounded-full bg-yellow-200 opacity-60 blur-xl"></div>
-            ${(m.electionDistrict || m.voteDateLabel) ? `
-            <div class="relative mb-4 mx-auto max-w-xs rounded-xl bg-red-600 text-white px-4 py-3 shadow-xl border-2 border-white">
+    <article class="w-full flex flex-col md:flex-row md:items-start overflow-hidden rounded-2xl border-2 shadow-lg ${style.frame}">
+        <div class="w-full md:w-2/5 shrink-0">
+            ${safeUrl(m.photo_url)
+                ? `<img loading="lazy" decoding="async" src="${attrUrl(m.photo_url)}" alt="${escapeHtml(m.name)}" class="block w-full aspect-[3/4] object-cover object-top">`
+                : `<div class="w-full aspect-[3/4] bg-gray-100 flex items-center justify-center"><i class="fa-solid fa-user text-7xl text-gray-300"></i></div>`}
+        </div>
+        <div class="flex-1 min-w-0 p-6 md:p-8 text-left break-words">
+            <p class="text-xs font-black tracking-widest mb-2 ${style.accent}">${style.label}</p>
+            <h3 class="text-2xl font-black text-gray-900 mb-2">${escapeHtml(m.name)}</h3>
+            <p class="font-bold text-sm mb-4 ${style.accent}">${escapeHtml(m.role)}</p>
+            ${style.banner || ""}
+            <p class="text-gray-700 leading-relaxed whitespace-pre-line">${escapeHtml(m.plainBio)}</p>
+        </div>
+    </article>`;
+}
+
+function renderCandidateCard(m) {
+    const banner = (m.electionDistrict || m.voteDateLabel) ? `
+            <div class="mb-4 rounded-xl bg-red-600 text-white px-4 py-3 shadow">
                 <p class="text-sm font-black tracking-wide leading-tight">${m.electionDistrict ? `${escapeHtml(m.electionDistrict)}議会議員選挙` : "議会議員選挙"}</p>
                 <p class="text-base font-black leading-none mt-2">${m.voteDateLabel ? `投票日 ${escapeHtml(m.voteDateLabel)}` : "投票日 未設定"}</p>
-            </div>
-            ` : ""}
-            <div class="relative mx-auto mb-5 w-44 h-44">
-                <img loading="lazy" decoding="async" src="${attrUrl(m.photo_url) || 'https://placehold.co/220x220/f97316/ffffff?text=候補者写真'}"
-                     alt="${escapeHtml(m.name)}" class="w-44 h-44 rounded-full object-cover mx-auto border-[6px] border-white shadow-xl ring-4 ring-red-300">
-            </div>
-            <p class="text-xs font-black tracking-widest text-red-700 mb-2">公認候補者</p>
-            <h3 class="text-2xl font-black text-gray-900 mb-2">${escapeHtml(m.name)}</h3>
-            <p class="text-red-700 font-bold text-sm mb-4">${escapeHtml(m.role)}</p>
-            <p class="text-gray-700 text-sm leading-relaxed text-left">${escapeHtml(m.plainBio)}</p>
-        </article>
-    `;
+            </div>` : "";
+    return renderProfileCard(m, {
+        label: "公認候補者",
+        frame: "border-red-300 bg-gradient-to-br from-red-50 via-orange-50 to-amber-100",
+        accent: "text-red-700",
+        banner: banner
+    });
+}
+
+function renderReformerCard(m) {
+    return renderProfileCard(m, {
+        label: "改革委員",
+        frame: "border-orange-300 bg-white",
+        accent: "text-orange-600"
+    });
 }
 
 // 所属議員
@@ -218,7 +236,7 @@ function loadCandidatesTile(tile) {
 }
 
 function loadReformersTile(tile) {
-    return loadMemberGroupTile("reformers", tile, "改革委員", renderMemberCard);
+    return loadMemberGroupTile("reformers", tile, "改革委員", renderReformerCard);
 }
 
 // イベント（削除済み - お知らせに統合）
@@ -588,7 +606,7 @@ const TILE_SECTIONS = {
                     <h2 class="text-3xl font-bold section-title">公認候補者の紹介</h2>
                     <p class="mt-3 text-gray-600">地域の未来に向けて活動する公認候補者を表示します。</p>
                 </div>
-                <div id="candidates-${tile.id}-container" class="flex flex-wrap justify-center gap-12"></div>
+                <div id="candidates-${tile.id}-container" class="flex flex-col gap-8"></div>
             </div>
         </section>`;
     },
@@ -599,7 +617,7 @@ const TILE_SECTIONS = {
                 <div class="text-center mb-10">
                     <h2 class="text-3xl font-bold section-title">改革委員の紹介</h2>
                 </div>
-                <div id="reformers-${tile.id}-container" class="flex flex-wrap justify-center gap-6"></div>
+                <div id="reformers-${tile.id}-container" class="flex flex-col gap-8"></div>
             </div>
         </section>`;
     },
