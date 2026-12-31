@@ -18,6 +18,11 @@
     let draft = null;   // 編集中の1件
     let editor = null;
     let dirty = false;
+    // 公開ページのカード幅(max-w-6xl から左右の余白を引いた値)と、スマホの幅
+    const PC_PREVIEW_WIDTH = 1120;
+    const PHONE_PREVIEW_WIDTH = 360;
+    let previewWidth = PC_PREVIEW_WIDTH;
+    let previewObserver = null;
 
     function canWrite() { return CURRENT_ADMIN_ROLE && CURRENT_ADMIN_ROLE !== "viewer"; }
     function $(sel) { return root.querySelector(sel); }
@@ -25,6 +30,8 @@
     function destroyEditor() {
         if (editor) editor.destroy();
         editor = null;
+        if (previewObserver) previewObserver.disconnect();
+        previewObserver = null;
     }
 
     function shell(title, actions, body) {
@@ -245,6 +252,13 @@
         $("#hl-form").onsubmit = function(e) { e.preventDefault(); };
         renderImageBox();
         renderPreview();
+        const column = $("#hl-preview").parentElement;
+        // 狭い画面でパソコン表示を縮めると読めないので、最初はスマホ表示にする
+        previewWidth = column.clientWidth < 520 ? PHONE_PREVIEW_WIDTH : PC_PREVIEW_WIDTH;
+        // 監視の中で直接大きさを変えるとブラウザの警告が出るので、次の描画で合わせる
+        previewObserver = new ResizeObserver(function() { requestAnimationFrame(function() { if (root) fitPreview(); }); });
+        previewObserver.observe(column);
+        fitPreview();
         dirty = false;
     }
 
@@ -319,8 +333,8 @@
         if (act === "back") {
             if (!dirty || window.confirm("保存していない変更があります。破棄してよいですか？")) await showList();
         }
-        if (act === "pc") $("#hl-preview").style.maxWidth = "";
-        if (act === "phone") $("#hl-preview").style.maxWidth = "360px";
+        if (act === "pc") { previewWidth = PC_PREVIEW_WIDTH; fitPreview(); }
+        if (act === "phone") { previewWidth = PHONE_PREVIEW_WIDTH; fitPreview(); }
         if (act === "noimage") { draft.image_url = ""; $("#hl-file").value = ""; dirty = true; renderImageBox(); renderPreview(); }
         if (act === "save") save(button);
     }
@@ -380,6 +394,14 @@
               '<span class="absolute w-5 h-5 -ml-2.5 -mt-2.5 rounded-full border-4 border-orange-500 bg-white/70" style="left:' + highlightPercent(draft.focal_x) + '%;top:' + highlightPercent(draft.focal_y) + '%"></span></div>' +
               '<div><button type="button" data-act="noimage" class="text-sm text-red-500 mt-1">画像を外す</button></div>'
             : "";
+    }
+
+    // 公開ページと同じ幅で組んでから、表示欄に収まるように縮小する
+    function fitPreview() {
+        const preview = $("#hl-preview");
+        if (!preview) return;
+        preview.style.width = previewWidth + "px";
+        preview.style.zoom = Math.min(1, preview.parentElement.clientWidth / previewWidth) || 1;
     }
 
     function renderPreview() {

@@ -501,7 +501,7 @@ const TILE_SECTIONS = {
     highlights: function(tile) {
         return `
         <section id="highlights-${tile.id}" class="hidden py-16 bg-orange-50">
-            <div class="container mx-auto px-4 max-w-4xl">
+            <div class="container mx-auto px-4 max-w-6xl">
                 <div class="text-center mb-10">
                     <h2 class="text-3xl font-bold section-title">重点情報</h2>
                 </div>
