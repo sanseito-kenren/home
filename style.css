@@ -60,3 +60,8 @@ html {
     transform: translateY(-5px);
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
 }
+
+/* 所属議員・公認候補者・改革委員は別々のタイル。続けて並ぶときは余白を詰めて、ひとまとまりに見せる */
+section.member-group { padding-top: 5rem; padding-bottom: 5rem; }
+.member-group:not(.hidden) + .member-group,
+.member-group:not(.hidden) + .member-group.hidden + .member-group { padding-top: 0; }
