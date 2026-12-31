@@ -47,12 +47,14 @@ function normalizeOfficerRole(role, group) {
 // 役員1名分のカード（県連役員タイル・支部役員タイルで共通利用）
 // 公開ページ用の役員カード（登録済みの人だけを描画する。未登録の枠は呼び出し側でスキップする）
 function renderPublicOfficerCard(item, roleText) {
-    const photo = attrUrl(item.photo_url) || "https://placehold.co/200x200/fdf2e8/f97316?text=写真";
     const name = escapeHtml(item.name);
+    const photo = safeUrl(item.photo_url)
+        ? `<img loading="lazy" decoding="async" src="${attrUrl(item.photo_url)}" alt="${name}" class="w-28 h-28 rounded-full object-cover mx-auto mb-3 border-4 border-orange-100 shadow-sm">`
+        : `<div class="w-28 h-28 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-3 border-4 border-orange-100 shadow-sm"><i class="fa-solid fa-user text-4xl text-gray-300"></i></div>`;
     const content = item.content ? `<p class="text-xs text-gray-600 leading-relaxed mt-2 text-left">${escapeHtml(item.content)}</p>` : "";
     return `
         <article class="w-40 sm:w-64 flex-shrink-0 bg-white rounded-xl shadow-sm border border-orange-100 p-4 text-center">
-            <img loading="lazy" decoding="async" src="${photo}" alt="${name}" class="w-28 h-28 rounded-full object-cover mx-auto mb-3 border-4 border-orange-100 shadow-sm">
+            ${photo}
             <p class="text-xs font-bold text-orange-500 mb-1">${escapeHtml(roleText)}</p>
             <h3 class="text-base font-black text-gray-900 leading-tight">${name}</h3>
             ${content}

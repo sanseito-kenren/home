@@ -938,7 +938,10 @@ function greetingPreviewCard(item, group, options) {
     const roleText = options && options.roleText ? options.roleText : normalizeGreetingRole(item.role, group);
     const content = !isPlaceholder && item.content ? '<p class="text-xs text-gray-600 leading-relaxed mt-2 line-clamp-3">' + escapeHtml(item.content) + '</p>' : '';
     const nameText = isPlaceholder ? '未登録' : (item.name || '');
-    const photoUrl = isPlaceholder ? 'https://placehold.co/120x120/f3f4f6/9ca3af?text=未登録' : (safeUrl(item.photo_url) || 'https://placehold.co/120x120/fff7ed/f97316?text=写真');
+    const photoUrl = isPlaceholder ? '' : safeUrl(item.photo_url);
+    const photoHtml = photoUrl
+        ? '<img loading="lazy" decoding="async" src="' + escapeHtml(photoUrl) + '" alt="" class="w-20 h-20 rounded-full object-cover border-4 border-white shadow mb-3">'
+        : '<div class="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center border-4 border-white shadow mb-3 ' + (isPlaceholder ? 'opacity-40' : '') + '"><i class="fa-solid fa-user text-3xl text-gray-400"></i></div>';
     const isPublished = isPlaceholder || item.is_published !== false;
     const publishToggle = isPlaceholder ? '' :
         '<label class="viewer-hide flex items-center gap-2 text-xs text-gray-500 mt-3 cursor-pointer">' +
@@ -947,7 +950,7 @@ function greetingPreviewCard(item, group, options) {
         ? '<button onclick="openGreetingModal(\'' + group.id + '\', null, \'' + jsArg(roleText) + '\')" class="viewer-hide w-full bg-orange-500 text-white text-xs font-bold py-2 rounded-lg hover:bg-orange-600">追加する</button>'
         : '<div class="viewer-hide flex gap-2 mt-2 w-full"><button onclick="editGreeting(\'' + item.id + '\')" class="flex-1 bg-blue-50 text-blue-600 text-xs font-bold py-2 rounded-lg hover:bg-blue-100">編集</button><button onclick="deleteGreeting(\'' + item.id + '\')" class="flex-1 bg-red-50 text-red-500 text-xs font-bold py-2 rounded-lg hover:bg-red-100">削除</button></div>';
     return '<div class="bg-gray-50 rounded-2xl border ' + (isPlaceholder ? 'border-dashed border-gray-200' : 'border-orange-100') + ' p-4 flex flex-col items-center text-center shadow-sm ' + (!isPublished ? 'opacity-60' : '') + '">' +
-        '<img loading="lazy" decoding="async" src="' + escapeHtml(photoUrl) + '" class="w-20 h-20 rounded-full object-cover border-4 border-white shadow mb-3 ' + (isPlaceholder ? 'opacity-40' : '') + '">' +
+        photoHtml +
         '<p class="text-xs font-bold text-orange-500 mb-1">' + escapeHtml(roleText) + '</p>' +
         '<p class="font-bold text-gray-800">' + escapeHtml(nameText) + '</p>' +
         (!isPlaceholder && !isPublished ? '<span class="text-[10px] font-bold text-gray-400 bg-gray-200 px-2 py-0.5 rounded-full mt-1">非表示</span>' : '') +
