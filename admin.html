@@ -820,11 +820,13 @@ async function dbDelete(table, id) {
     return true;
 }
 // 画像の配信量を抑えるため、送信前に長辺1600pxまで縮小して再圧縮する。
-// 対象外の形式(GIFなど)、読み込めない画像、小さくならない場合は元のファイルを送る。
+// GIFと、小さくならない場合は元のファイルを送る。
+// それ以外の形式(HEICなど)や読み込めない画像は、公開ページで表示できないおそれがあるので null を返す。
 const IMAGE_MAX_EDGE = 1600;
 const IMAGE_QUALITY = 0.82;
 async function shrinkImage(file) {
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return file;
+    if (file.type === "image/gif") return file;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return null;
     try {
         // from-image: スマホ写真の向き情報を反映する
         const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -841,16 +843,20 @@ async function shrinkImage(file) {
         const blob = await new Promise(function(resolve) { canvas.toBlob(resolve, type, IMAGE_QUALITY); });
         return blob && blob.size < file.size ? blob : file;
     } catch (e) {
-        console.warn("画像を縮小できないため、元のまま送ります", e);
-        return file;
+        console.warn("画像を読み込めないため、登録を中止します", e);
+        return null;
     }
 }
 async function uploadPhoto(file) {
     const hdrs = await getAuthHdrs();
     if (!hdrs) return null;
     const image = await shrinkImage(file);
+    if (!image) {
+        alert("この画像は登録できません。\nJPEG・PNG・WebP・GIF のいずれかに変換してから、選び直してください。\n（iPhoneのHEIC写真は、JPEGに変換してください。）");
+        return null;
+    }
     const exts = { "image/jpeg": "jpeg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
-    const ext = exts[image.type] || file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "");
+    const ext = exts[image.type];
     const fileName = Date.now() + "." + ext;
     const r = await fetch(STORAGE_URL + "/object/images/" + fileName, {
         method: "POST",
