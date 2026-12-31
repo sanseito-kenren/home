@@ -175,13 +175,13 @@ function renderMemberCard(m) {
 // 公認候補者・改革委員のカード。左に大きな写真、右に文章(狭い画面では写真が上)。
 function renderProfileCard(m, style) {
     return `
-    <article class="w-full flex flex-col md:flex-row md:items-start overflow-hidden rounded-2xl border-2 shadow-lg ${style.frame}">
+    <article class="w-full lg:w-[calc(50%-0.75rem)] flex flex-col md:flex-row md:items-start overflow-hidden rounded-2xl border-2 shadow-lg ${style.frame}">
         <div class="w-full md:w-2/5 shrink-0">
             ${safeUrl(m.photo_url)
                 ? `<img loading="lazy" decoding="async" src="${attrUrl(m.photo_url)}" alt="${escapeHtml(m.name)}" class="block w-full aspect-[3/4] object-cover object-top">`
                 : `<div class="w-full aspect-[3/4] bg-gray-100 flex items-center justify-center"><i class="fa-solid fa-user text-7xl text-gray-300"></i></div>`}
         </div>
-        <div class="flex-1 min-w-0 p-6 md:p-8 text-left break-words">
+        <div class="flex-1 min-w-0 p-6 md:p-5 text-left break-words">
             <p class="text-xs font-black tracking-widest mb-2 ${style.accent}">${style.label}</p>
             <h3 class="text-2xl font-black text-gray-900 mb-2">${escapeHtml(m.name)}</h3>
             <p class="font-bold text-sm mb-4 ${style.accent}">${escapeHtml(m.role)}</p>
@@ -604,23 +604,23 @@ const TILE_SECTIONS = {
     candidates: function(tile) {
         return `
         <section id="candidates-${tile.id}" class="member-group hidden bg-white">
-            <div class="container mx-auto px-4 max-w-4xl">
+            <div class="container mx-auto px-4 max-w-6xl">
                 <div class="text-center mb-10">
                     <h2 class="text-3xl font-bold section-title">公認候補者の紹介</h2>
                     <p class="mt-3 text-gray-600">地域の未来に向けて活動する公認候補者を表示します。</p>
                 </div>
-                <div id="candidates-${tile.id}-container" class="flex flex-col gap-8"></div>
+                <div id="candidates-${tile.id}-container" class="flex flex-wrap justify-center gap-6"></div>
             </div>
         </section>`;
     },
     reformers: function(tile) {
         return `
         <section id="reformers-${tile.id}" class="member-group hidden bg-white">
-            <div class="container mx-auto px-4 max-w-4xl">
+            <div class="container mx-auto px-4 max-w-6xl">
                 <div class="text-center mb-10">
                     <h2 class="text-3xl font-bold section-title">改革委員の紹介</h2>
                 </div>
-                <div id="reformers-${tile.id}-container" class="flex flex-col gap-8"></div>
+                <div id="reformers-${tile.id}-container" class="flex flex-wrap justify-center gap-6"></div>
             </div>
         </section>`;
     },
