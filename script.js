@@ -161,7 +161,7 @@ function renderMemberCard(m) {
         plainBio: m.plainBio || ""
     });
     return `
-    <div class="hover-card bg-white border border-gray-100 rounded-xl p-4 shadow-md text-center cursor-pointer" onclick="openMemberModal(decodeURIComponent('${data}'))">
+    <div class="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] hover-card bg-white border border-gray-100 rounded-xl p-4 shadow-md text-center cursor-pointer" onclick="openMemberModal(decodeURIComponent('${data}'))">
         <img loading="lazy" decoding="async" src="${attrUrl(m.photo_url) || 'https://placehold.co/200x200/f97316/ffffff?text=議員写真'}"
              alt="${escapeHtml(m.name)}" class="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-2 border-orange-100">
         <h3 class="text-base font-bold text-gray-800 mb-1">${escapeHtml(m.name)}</h3>
@@ -171,7 +171,7 @@ function renderMemberCard(m) {
 
 function renderCandidateCard(m) {
     return `
-        <article class="hover-card relative overflow-hidden rounded-2xl border-2 border-red-300 bg-gradient-to-br from-red-50 via-orange-50 to-amber-100 p-8 shadow-lg text-center">
+        <article class="w-full md:w-[calc(50%-1.5rem)] hover-card relative overflow-hidden rounded-2xl border-2 border-red-300 bg-gradient-to-br from-red-50 via-orange-50 to-amber-100 p-8 shadow-lg text-center">
             <div class="absolute -top-10 -right-10 h-28 w-28 rounded-full bg-red-200 opacity-60 blur-2xl"></div>
             <div class="absolute -bottom-10 -left-8 h-24 w-24 rounded-full bg-yellow-200 opacity-60 blur-xl"></div>
             ${(m.electionDistrict || m.voteDateLabel) ? `
@@ -199,7 +199,7 @@ async function loadMembers() {
     const lawmakers = await fetchMemberCards("議員");
     container.innerHTML = lawmakers.length > 0
         ? lawmakers.map(renderMemberCard).join("")
-        : '<div class="col-span-full bg-gray-50 rounded-xl p-8 text-center text-gray-400">所属議員は現在準備中です。</div>';
+        : '<div class="w-full bg-gray-50 rounded-xl p-8 text-center text-gray-400">所属議員は現在準備中です。</div>';
 }
 
 // 公認候補者・改革委員。該当者がいないときはセクションごと出さない。
@@ -574,8 +574,8 @@ const TILE_SECTIONS = {
                 <div class="text-center mb-16">
                     <h2 class="text-3xl font-bold section-title">${escapeHtml(membersHeading)}</h2>
                 </div>
-                <div id="members-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <p class="md:col-span-2 text-center text-gray-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>読み込み中...</p>
+                <div id="members-container" class="flex flex-wrap justify-center gap-6">
+                    <p class="w-full text-center text-gray-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>読み込み中...</p>
                 </div>
             </div>
         </section>`;
@@ -585,10 +585,10 @@ const TILE_SECTIONS = {
         <section id="candidates-${tile.id}" class="member-group hidden bg-white">
             <div class="container mx-auto px-4 max-w-4xl">
                 <div class="text-center mb-10">
-                    <h3 class="text-2xl font-bold text-gray-800">公認候補者の紹介</h3>
+                    <h2 class="text-3xl font-bold section-title">公認候補者の紹介</h2>
                     <p class="mt-3 text-gray-600">地域の未来に向けて活動する公認候補者を表示します。</p>
                 </div>
-                <div id="candidates-${tile.id}-container" class="grid grid-cols-1 md:grid-cols-2 gap-12"></div>
+                <div id="candidates-${tile.id}-container" class="flex flex-wrap justify-center gap-12"></div>
             </div>
         </section>`;
     },
@@ -597,9 +597,9 @@ const TILE_SECTIONS = {
         <section id="reformers-${tile.id}" class="member-group hidden bg-white">
             <div class="container mx-auto px-4 max-w-4xl">
                 <div class="text-center mb-10">
-                    <h3 class="text-2xl font-bold text-gray-800">改革委員の紹介</h3>
+                    <h2 class="text-3xl font-bold section-title">改革委員の紹介</h2>
                 </div>
-                <div id="reformers-${tile.id}-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                <div id="reformers-${tile.id}-container" class="flex flex-wrap justify-center gap-6"></div>
             </div>
         </section>`;
     },
