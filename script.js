@@ -162,8 +162,9 @@ function renderMemberCard(m) {
     });
     return `
     <div class="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] hover-card bg-white border border-gray-100 rounded-xl p-4 shadow-md text-center cursor-pointer" onclick="openMemberModal(decodeURIComponent('${data}'))">
-        <img loading="lazy" decoding="async" src="${attrUrl(m.photo_url) || 'https://placehold.co/200x200/f97316/ffffff?text=議員写真'}"
-             alt="${escapeHtml(m.name)}" class="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-2 border-orange-100">
+        ${safeUrl(m.photo_url)
+            ? `<img loading="lazy" decoding="async" src="${attrUrl(m.photo_url)}" alt="${escapeHtml(m.name)}" class="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-2 border-orange-100">`
+            : `<div class="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-3 border-2 border-orange-100"><i class="fa-solid fa-user text-3xl text-gray-300"></i></div>`}
         <h3 class="text-base font-bold text-gray-800 mb-1">${escapeHtml(m.name)}</h3>
         <p class="text-secondary font-medium text-xs mb-2">${escapeHtml(m.role)}</p>
     </div>`;
